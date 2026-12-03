@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e5954fd13a38bc479855bb878473091, type: 3}
+  m_Name: PistolData
+  m_EditorClassIdentifier: Assembly-CSharp::QuarantineBreach.WeaponData
+  weaponType: 0
+  weaponId: pistol
+  displayName: Pistol
+  uiTint: {r: 0.78, g: 0.8, b: 0.85, a: 1}
+  baseDamage: 25
+  headshotMultiplier: 2
+  fireRate: 3.5
+  isAutomatic: 0
+  pelletsPerShot: 1
+  spreadAngle: 1.2
+  range: 18
+  bulletSpeed: 38
+  baseMagazineSize: 12
+  baseReloadDuration: 1.2
+  noiseRadius: 10
+  weaponSprite: {fileID: 21300000, guid: c7281b86a61acc645aedf22173fbbbf1, type: 3}
+  muzzleDistance: 0.68
+  tracerColor: {r: 1, g: 0.9, b: 0.45, a: 1}
+  screenShakeIntensity: 0.08
