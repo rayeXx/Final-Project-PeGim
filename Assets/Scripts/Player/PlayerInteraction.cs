@@ -9,9 +9,9 @@ namespace QuarantineBreach
     /// </summary>
     public class PlayerInteraction : MonoBehaviour
     {
-        [SerializeField] private float interactRadius = 0.90f;
-        [SerializeField] private float maxHorizontalDistance = 0.68f;
-        [SerializeField] private float maxVerticalDistance = 1.20f;
+        [SerializeField] private float interactRadius = 1.15f;
+        [SerializeField] private float maxHorizontalDistance = 0.90f;
+        [SerializeField] private float maxVerticalDistance = 1.25f;
 
         private readonly List<IInteractable> _nearby = new List<IInteractable>();
         private PlayerHealth _health;
