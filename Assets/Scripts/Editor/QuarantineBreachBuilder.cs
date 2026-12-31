@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -225,11 +226,11 @@ namespace QuarantineBreach.Editor
             dict["WreckedCar"] = LoadExistingWithPivot("Assets/Sprites/Environment/WreckedCar.png", 32f, new Vector2(0.5f, 0f));
             dict["JerseyBarrier"] = LoadExistingWithPivot("Assets/Sprites/Environment/JerseyBarrier.png", 32f, new Vector2(0.5f, 0f));
             dict["WoodenPlankBridge"] = LoadExistingOrGenerate("Assets/Sprites/Environment/WoodenPlankBridge.png", 32f, () => dict["Crate"]);
-            dict["BuildingFacade"] = LoadExistingWithPivot("Assets/Sprites/Environment/BuildingFacade.png", 32f, new Vector2(0.5f, 0f));
-            dict["BuildingFacadeB"] = LoadExistingWithPivot("Assets/Sprites/Environment/BuildingFacadeB.png", 32f, new Vector2(0.5f, 0f));
+            dict["BuildingFacade"] = LoadExistingWithPivot("Assets/Sprites/Environment/BuildingFacade.png", 64f, new Vector2(0.5f, 0f));
+            dict["BuildingFacadeB"] = LoadExistingWithPivot("Assets/Sprites/Environment/BuildingFacadeB.png", 64f, new Vector2(0.5f, 0f));
             dict["RoofStairBulkhead"] = LoadExistingWithPivot("Assets/Sprites/Environment/RoofStairBulkhead.png", 32f, new Vector2(0.5f, 0f));
-            dict["GuardhouseExterior"] = LoadExistingWithPivot("Assets/Sprites/Environment/GuardhouseExterior.png", 32f, new Vector2(0.5f, 0f));
-            dict["ClinicExterior"] = LoadExistingWithPivot("Assets/Sprites/Environment/ClinicExterior.png", 32f, new Vector2(0.5f, 0f));
+            dict["GuardhouseExterior"] = LoadExistingWithPivot("Assets/Sprites/Environment/GuardhouseExterior.png", 64f, new Vector2(0.5f, 0f));
+            dict["ClinicExterior"] = LoadExistingWithPivot("Assets/Sprites/Environment/ClinicExterior.png", 64f, new Vector2(0.5f, 0f));
             dict["SafehouseExterior"] = LoadExistingWithPivot("Assets/Sprites/Environment/SafehouseExterior.png", 32f, new Vector2(0.5f, 0f));
             dict["RoofACUnit"] = LoadExistingWithPivot("Assets/Sprites/Environment/RoofACUnit.png", 32f, new Vector2(0.5f, 0f));
             dict["StreetPole"] = LoadExistingWithPivot("Assets/Sprites/Environment/StreetPole.png", 32f, new Vector2(0.5f, 0f));
@@ -245,6 +246,19 @@ namespace QuarantineBreach.Editor
             dict["SubwayEntrance"] = LoadExistingWithPivot("Assets/Sprites/Environment/SubwayEntrance.png", 24f, new Vector2(0.5f, 0f));
             dict["LootSupplyCrate"] = LoadExistingOrGenerate("Assets/Sprites/Environment/LootSupplyCrate.png", 32f, () => dict["Crate"]);
             dict["AlleyRubbleBlockade"] = LoadExistingWithPivot("Assets/Sprites/Environment/AlleyRubbleBlockade.png", 32f, new Vector2(0.5f, 0f));
+
+            // This War of Mine-inspired cutaway interiors, shelter props & acoustic ripples
+            dict["CutawayRoomWall_Brick"] = LoadExistingWithPivot("Assets/Sprites/Environment/CutawayRoomWall_Brick.png", 32f, new Vector2(0.5f, 0f));
+            dict["CutawayRoomWall_Clinic"] = LoadExistingWithPivot("Assets/Sprites/Environment/CutawayRoomWall_Clinic.png", 32f, new Vector2(0.5f, 0f));
+            dict["CutawayRoomWall_Safehouse"] = LoadExistingWithPivot("Assets/Sprites/Environment/CutawayRoomWall_Safehouse.png", 32f, new Vector2(0.5f, 0f));
+            dict["InteriorStairs"] = LoadExistingWithPivot("Assets/Sprites/Environment/InteriorStairs.png", 32f, new Vector2(0.5f, 0f));
+            dict["BrokenBookshelf"] = LoadExistingWithPivot("Assets/Sprites/Environment/BrokenBookshelf.png", 32f, new Vector2(0.5f, 0f));
+            dict["ShelterBed"] = LoadExistingWithPivot("Assets/Sprites/Environment/ShelterBed.png", 32f, new Vector2(0.5f, 0f));
+            dict["ClinicBed"] = LoadExistingWithPivot("Assets/Sprites/Environment/ClinicBed.png", 32f, new Vector2(0.5f, 0f));
+            dict["HangingBulbLamp"] = LoadExistingWithPivot("Assets/Sprites/Environment/HangingBulbLamp.png", 32f, new Vector2(0.5f, 1f));
+            dict["CrossSectionDoor_Closed"] = LoadExistingWithPivot("Assets/Sprites/Environment/CrossSectionDoor_Closed.png", 64f, new Vector2(0.5f, 0f)) ?? dict["Door"];
+            dict["CrossSectionDoor_Open"] = LoadExistingWithPivot("Assets/Sprites/Environment/CrossSectionDoor_Open.png", 64f, new Vector2(0.5f, 0f)) ?? dict["Door"];
+            dict["SoundRippleRing"] = LoadExistingOrGenerate("Assets/Sprites/UI/SoundRippleRing.png", 32f, () => dict["WhiteSquare"]);
 
             AssetDatabase.Refresh();
             return dict;
@@ -616,6 +630,8 @@ namespace QuarantineBreach.Editor
             flash.pointLightInnerAngle = 22f;
             flash.pointLightOuterAngle = 52f;
             flash.falloffIntensity = 0.5f;
+            flash.shadowsEnabled = true;
+            flash.shadowIntensity = 0.88f;
 
             // Subtle close ambient aura around Arya so player silhouette stays readable in dark areas
             GameObject auraObj = new GameObject("PlayerCloseLight2D");
@@ -760,6 +776,11 @@ namespace QuarantineBreach.Editor
 
             EnemyProceduralAnimator eAnim = go.AddComponent<EnemyProceduralAnimator>();
             eAnim.BindRig(visual.transform, torso.transform, legFront.transform, legBack.transform, armPivot.transform);
+
+            if (sprites.TryGetValue("SoundRippleRing", out Sprite rippleSp) && rippleSp != null)
+            {
+                go.AddComponent<SoundRippleIndicator>().Configure(rippleSp);
+            }
 
             // Body hitbox trigger
             GameObject bodyHit = new GameObject("BodyHitbox");
@@ -1088,15 +1109,19 @@ namespace QuarantineBreach.Editor
             cam.orthographic = true;
             cam.orthographicSize = 5.2f;
             camGo.AddComponent<AudioListener>();
-            camGo.AddComponent<UniversalAdditionalCameraData>();
+            UniversalAdditionalCameraData camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
             CameraFollow2D follow = camGo.AddComponent<CameraFollow2D>();
 
-            // Dark Survival Horror Global Light 2D
+            // Moody Desaturated Charcoal/Slate Survival Post-Processing (ColorAdjustments, Vignette, Grain, Bloom)
+            CreatePostProcessVolume(camGo.transform.parent);
+
+            // Dark Survival Horror Global Light 2D (deep shadows contrasted by lanterns, flashlight & cutaway bulbs)
             GameObject globalLightGo = new GameObject("Global Light 2D");
             Light2D globalLight = globalLightGo.AddComponent<Light2D>();
             globalLight.lightType = Light2D.LightType.Global;
-            globalLight.color = new Color(0.55f, 0.62f, 0.78f, 1f);
-            globalLight.intensity = 0.09f;
+            globalLight.color = new Color(0.52f, 0.58f, 0.72f, 1f);
+            globalLight.intensity = 0.06f;
 
             // Player Spawn inside the dark perimeter forest -> intro walks out onto main road
             GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
@@ -1208,7 +1233,7 @@ namespace QuarantineBreach.Editor
             }
             CreateOneWayPlatform("Platform_CarRoof", envRoot.transform, sprites["TileGround"], new Vector3(-8f, -0.85f, 0f), new Vector2(3.4f, 0.32f), new Color(0.45f, 0.5f, 0.55f, 0f));
 
-            CreateBlock("RuinedWall_1", envRoot.transform, sprites["TileGround"], new Vector3(-2f, -1.55f, 0f), new Vector2(1.1f, 1.9f), "Obstacle", new Color(0.4f, 0.38f, 0.38f));
+            AddShadowCaster(CreateBlock("RuinedWall_1", envRoot.transform, sprites["TileGround"], new Vector3(-2f, -1.55f, 0f), new Vector2(1.1f, 1.9f), "Obstacle", new Color(0.4f, 0.38f, 0.38f)));
             CreateBlock("Platform_Scaffold1", envRoot.transform, sprites["TileGround"], new Vector3(1.5f, 0.5f, 0f), new Vector2(4f, 0.5f), "Ground", new Color(0.5f, 0.48f, 0.42f));
             CreateBlock("Platform_Scaffold2", envRoot.transform, sprites["TileGround"], new Vector3(7.5f, 2.0f, 0f), new Vector2(4.5f, 0.5f), "Ground", new Color(0.5f, 0.48f, 0.42f));
 
@@ -1221,59 +1246,49 @@ namespace QuarantineBreach.Editor
                 WeaponType.Pistol, "Picked up Guardhouse Key!", "Unlock the Guardhouse door to search for weapons.");
 
             // =========================================================================
-            // ZONE 2A: GUARDHOUSE OUTPOST (x = +13 to +26) — Enterable #1 (M4 Rifle)
+            // ZONE 2A: GUARDHOUSE OUTPOST (x = +13 to +26.5) — In-Place Cutaway #1 (M4 Rifle)
             // =========================================================================
             CreateBarbedWireHazard("BarbedWireHazard_1", envRoot.transform, sprites["BarbedWire"], new Vector3(14f, -2.14f, 0f));
-            CreateContainer("SupplyCrate_01", new Vector3(18.0f, -2.0f, 0f), sprites["LootSupplyCrate"], 12, 0, 20, 1);
-            CreateBlock("Crate_Guardhouse", envRoot.transform, sprites["Crate"], new Vector3(25.2f, -2.0f, 0f), new Vector2(1f, 1f), "Ground", Color.white, 3);
+            CreateContainer("SupplyCrate_01", new Vector3(16.6f, -2.0f, 0f), sprites["LootSupplyCrate"], 12, 0, 20, 1);
 
-            // Guardhouse Exterior + Isolated Interior (x = 190..212)
-            if (sprites.TryGetValue("GuardhouseExterior", out Sprite ghExtSp) && ghExtSp != null)
+            // In-Place Cutaway Guardhouse (x = 18.5..26.5, y = -2.50..+0.72)
+            if (sprites.TryGetValue("CutawayRoomWall_Brick", out Sprite ghRoomSp) && ghRoomSp != null)
             {
-                CreateSimpleSpriteObj("GuardhouseFacade", envRoot.transform, ghExtSp, new Vector3(22.5f, -2.5f, 0f), -2);
+                GameObject ghWall = CreateSimpleSpriteObj("GuardhouseCutawayWall", envRoot.transform, ghRoomSp, new Vector3(22.5f, -2.5f, 0f), -3);
+                ghWall.transform.localScale = new Vector3(8.0f / 6.0f, 3.15f / 5.0f, 1f);
             }
             else
             {
-                CreateBlock("GuardhouseFacade", envRoot.transform, sprites["TileGround"], new Vector3(22.5f, 0f, 0f), new Vector2(5.5f, 5f), "Default", new Color(0.28f, 0.3f, 0.33f), -2);
+                CreateBlock("GuardhouseCutawayWall", envRoot.transform, sprites["TileGround"], new Vector3(22.5f, -0.92f, 0f), new Vector2(8.0f, 3.15f), "Default", new Color(0.16f, 0.17f, 0.20f), -3);
             }
-            CreateBlock("GuardhouseWallBackdrop", envRoot.transform, sprites["TileGround"], new Vector3(201f, 0.5f, 0f), new Vector2(20f, 8f), "Default", new Color(0.16f, 0.17f, 0.20f), -4);
-            CreateBlock("GuardhouseFloor", envRoot.transform, sprites["TileGround"], new Vector3(201f, -3.5f, 0f), new Vector2(20f, 2f), "Ground", new Color(0.45f, 0.42f, 0.4f));
-            CreateBlock("GuardhouseWallL", envRoot.transform, sprites["TileGround"], new Vector3(191.5f, 0.5f, 0f), new Vector2(1f, 8f), "Ground", new Color(0.3f, 0.3f, 0.35f));
-            CreateBlock("GuardhouseWallR", envRoot.transform, sprites["TileGround"], new Vector3(210.5f, 0.5f, 0f), new Vector2(1f, 8f), "Ground", new Color(0.3f, 0.3f, 0.35f));
-            CreateBlock("GuardhouseCeiling", envRoot.transform, sprites["TileGround"], new Vector3(201f, 4.5f, 0f), new Vector2(20f, 1f), "Ground", new Color(0.25f, 0.25f, 0.28f));
-            CreateStreetLamp("GuardhouseInteriorLight", envRoot.transform, new Vector3(201f, 2.2f, 0f), new Color(0.8f, 0.88f, 1f, 1f), 1.05f, 11f);
+            AddShadowCaster(CreateBlock("GuardhouseRoof", envRoot.transform, sprites["TileGround"], new Vector3(22.5f, 0.72f, 0f), new Vector2(8.3f, 0.36f), "Ground", new Color(0.24f, 0.24f, 0.28f), 3));
+            AddShadowCaster(CreateBlock("GuardhouseWallL_Upper", envRoot.transform, sprites["TileGround"], new Vector3(18.6f, 0.09f, 0f), new Vector2(0.35f, 0.94f), "Ground", new Color(0.28f, 0.29f, 0.32f), 3));
+            AddShadowCaster(CreateBlock("GuardhouseWallR_Upper", envRoot.transform, sprites["TileGround"], new Vector3(26.4f, 0.09f, 0f), new Vector2(0.35f, 0.94f), "Ground", new Color(0.28f, 0.29f, 0.32f), 3));
 
-            GameObject ghInSpawn = new GameObject("GuardhouseInsideSpawn");
-            ghInSpawn.transform.position = new Vector3(194.5f, -1.6f, 0f);
-            GameObject ghOutSpawn = new GameObject("GuardhouseOutsideSpawn");
-            ghOutSpawn.transform.position = new Vector3(22.5f, -1.6f, 0f);
+            CreateDoorBarrier("GuardhouseDoor_Left", "GuardhouseDoor", envRoot.transform, sprites, new Vector3(18.6f, -2.5f, 0f), true, "GuardhouseKey");
+            CreateDoorBarrier("GuardhouseDoor_Right", "GuardhouseExitDoor", envRoot.transform, sprites, new Vector3(26.4f, -2.5f, 0f), false, "");
+            CreateHangingBulb("GuardhouseBulb", envRoot.transform, sprites, new Vector3(22.5f, 0.54f, 0f), new Color(1f, 0.84f, 0.58f, 1f), 1.12f, 7.2f, streetLampLights);
 
-            GameObject ghDoorOut = CreateSimpleSpriteObj("GuardhouseDoor_Out", envRoot.transform, sprites["Door"], new Vector3(22.5f, -1.5f, 0f), 4);
-            ghDoorOut.AddComponent<BoxCollider2D>().isTrigger = true;
-            ghDoorOut.AddComponent<DoorInteractable>().Configure("GuardhouseDoor", true, "GuardhouseKey", ghInSpawn.transform, false);
-
-            GameObject ghDoorIn = CreateSimpleSpriteObj("GuardhouseDoor_In", envRoot.transform, sprites["Door"], new Vector3(193.2f, -1.5f, 0f), 4);
-            ghDoorIn.AddComponent<BoxCollider2D>().isTrigger = true;
-            ghDoorIn.AddComponent<DoorInteractable>().Configure("GuardhouseExitDoor", false, "", ghOutSpawn.transform, false);
-
-            CreatePickup("Unlock_M4", new Vector3(199f, -2.0f, 0f), sprites["M4"] != null ? sprites["M4"] : sprites["Weapon"], LootType.WeaponUnlock, 30, "m4",
-                WeaponType.AssaultRifle, "Recovered M4 Assault Rifle!", "Street ahead is blocked by a military truck — enter Apartment Block A and cross the rooftops.");
-            CreatePickup("Ammo_Rifle_01", new Vector3(203f, -2.0f, 0f), sprites["AmmoBox"], LootType.RifleAmmo, 30);
-            CreatePickup("Medkit_Guardhouse", new Vector3(206f, -2.0f, 0f), sprites["Medkit"], LootType.Medkit, 1);
-            CreateTableWithNote("TableNote_Guardhouse", envRoot.transform, sprites, new Vector3(208.5f, -2.5f, 0f), "doc_2",
+            if (sprites.TryGetValue("BrokenBookshelf", out Sprite shelfSp) && shelfSp != null)
+            {
+                CreateSimpleSpriteObj("GuardhouseBookshelf", envRoot.transform, shelfSp, new Vector3(20.3f, -2.5f, 0f), 1);
+            }
+            CreatePickup("Unlock_M4", new Vector3(21.4f, -2.0f, 0f), sprites["M4"] != null ? sprites["M4"] : sprites["Weapon"], LootType.WeaponUnlock, 30, "m4",
+                WeaponType.AssaultRifle, "Recovered M4 Assault Rifle!", "Street ahead is blocked by rubble — enter Apartment Block A and cross the rooftops.");
+            CreateTableWithNote("TableNote_Guardhouse", envRoot.transform, sprites, new Vector3(22.6f, -2.5f, 0f), "doc_2",
                 "GUARDHOUSE DUTY LOG — BLOCKADE",
                 "Collapsed rubble and piled wrecked cars completely buried the eastern avenue ahead.\n\nTo bypass the wreckage:\n1. Enter Apartment Block A right ahead.\n2. Climb the interior stairwell to the Roof Exit.\n3. Cross the wooden plank bridge to Building B and descend the fire escape.",
                 "HINT: Bypass Car & Rubble Blockade via Apartment Block A -> Rooftop Plank Bridge!");
+            CreatePickup("Ammo_Rifle_01", new Vector3(24.1f, -2.0f, 0f), sprites["AmmoBox"], LootType.RifleAmmo, 30);
+            CreatePickup("Medkit_Guardhouse", new Vector3(25.2f, -2.0f, 0f), sprites["Medkit"], LootType.Medkit, 1);
+
+            Sprite ghExtSp = sprites.TryGetValue("GuardhouseExterior", out Sprite ghe) ? ghe : sprites["TileGround"];
+            CreateCutawayExteriorOverlay("GuardhouseFacade", envRoot.transform, ghExtSp, new Vector2(22.5f, -0.82f), new Vector2(8.3f, 3.38f), new Vector2(7.4f, 3.1f));
 
             // =========================================================================
-            // ZONE 2B: TRUCK BLOCKADE -> BUILDING A STAIRWELL -> ROOFTOP PLANK BRIDGE -> BUILDING B (x = +28 to +52)
+            // ZONE 2B: CUTAWAY APARTMENT BLOCK A (x = +28.0..34.4) -> ROOFTOP PLANK BRIDGE -> BUILDING B (x = +34..+52)
             // =========================================================================
-            // Twin Apartment Buildings flanking the blocked street
-            if (sprites.TryGetValue("BuildingFacade", out Sprite bldgSp) && bldgSp != null)
-            {
-                GameObject bldgA = CreateSimpleSpriteObj("ApartmentBlockA_Facade", envRoot.transform, bldgSp, new Vector3(31.0f, -2.5f, 0f), -2);
-                bldgA.transform.localScale = new Vector3(1.0f, 0.85f, 1f);
-            }
+            Sprite bldgSp = sprites.TryGetValue("BuildingFacade", out Sprite bfSp) ? bfSp : sprites["TileGround"];
             Sprite bldgBSp = sprites.TryGetValue("BuildingFacadeB", out Sprite bbSp) && bbSp != null ? bbSp : bldgSp;
             if (bldgBSp != null)
             {
@@ -1291,61 +1306,56 @@ namespace QuarantineBreach.Editor
             truckBlockCol.transform.position = new Vector3(37.25f, -0.15f, 0f);
             int obsLayer = LayerMask.NameToLayer("Obstacle");
             if (obsLayer >= 0) truckBlockCol.layer = obsLayer;
-            truckBlockCol.AddComponent<BoxCollider2D>().size = new Vector2(5.6f, 4.7f);
+            truckBlockCol.AddComponent<BoxCollider2D>().size = new Vector2(5.4f, 4.7f);
 
-            // Building A Interior Stairwell (x = 160..180)
-            CreateBlock("BldgAWallBackdrop", envRoot.transform, sprites["TileGround"], new Vector3(170f, 1.5f, 0f), new Vector2(20f, 9f), "Default", new Color(0.17f, 0.15f, 0.16f), -4);
-            CreateBlock("BldgAFloor", envRoot.transform, sprites["TileGround"], new Vector3(170f, -3.5f, 0f), new Vector2(20f, 2f), "Ground", new Color(0.42f, 0.39f, 0.38f));
-            CreateBlock("BldgAWallL", envRoot.transform, sprites["TileGround"], new Vector3(160.5f, 1.5f, 0f), new Vector2(1f, 9f), "Ground", new Color(0.3f, 0.28f, 0.30f));
-            CreateBlock("BldgAWallR", envRoot.transform, sprites["TileGround"], new Vector3(179.5f, 1.5f, 0f), new Vector2(1f, 9f), "Ground", new Color(0.3f, 0.28f, 0.30f));
-            CreateBlock("BldgACeiling", envRoot.transform, sprites["TileGround"], new Vector3(170f, 6.2f, 0f), new Vector2(20f, 1f), "Ground", new Color(0.24f, 0.24f, 0.26f));
-            CreateStreetLamp("BldgAStairLight1", envRoot.transform, new Vector3(166f, 0.8f, 0f), new Color(0.9f, 0.78f, 0.58f, 1f), 0.9f, 9f);
-            CreateStreetLamp("BldgAStairLight2", envRoot.transform, new Vector3(175f, 4.2f, 0f), new Color(0.8f, 0.88f, 1f, 1f), 0.95f, 9f);
+            // In-Place 2-Story Cutaway Apartment Block A (x = 28.0..34.4, y = -2.50..+2.45)
+            if (sprites.TryGetValue("CutawayRoomWall_Brick", out Sprite aptWallSp) && aptWallSp != null)
+            {
+                GameObject bldgAWall = CreateSimpleSpriteObj("BldgACutawayWall", envRoot.transform, aptWallSp, new Vector3(31.2f, -2.5f, 0f), -3);
+                bldgAWall.transform.localScale = new Vector3(6.4f / 6.0f, 4.95f / 5.0f, 1f);
+            }
+            else
+            {
+                CreateBlock("BldgACutawayWall", envRoot.transform, sprites["TileGround"], new Vector3(31.2f, 0.0f, 0f), new Vector2(6.4f, 5.0f), "Default", new Color(0.17f, 0.15f, 0.16f), -3);
+            }
+            AddShadowCaster(CreateBlock("BldgAWallL_Upper", envRoot.transform, sprites["TileGround"], new Vector3(28.15f, 1.04f, 0f), new Vector2(0.35f, 2.84f), "Ground", new Color(0.28f, 0.27f, 0.29f), 3));
+            AddShadowCaster(CreateBlock("BldgAWallR_Solid", envRoot.transform, sprites["TileGround"], new Vector3(34.25f, -0.02f, 0f), new Vector2(0.38f, 4.95f), "Ground", new Color(0.28f, 0.27f, 0.29f), 3));
+            CreateDoorBarrier("BldgA_StreetDoor", "Apartment A Entrance", envRoot.transform, sprites, new Vector3(28.15f, -2.5f, 0f), false, "");
 
-            // Stairwell Landings climbing cleanly up to Rooftop Access Door
-            CreateBlock("BldgA_StairLanding1", envRoot.transform, sprites["TileGround"], new Vector3(174.0f, -0.95f, 0f), new Vector2(4.4f, 0.45f), "Ground", new Color(0.46f, 0.44f, 0.42f));
-            CreateBlock("BldgA_StairLanding2", envRoot.transform, sprites["TileGround"], new Vector3(167.8f, 0.70f, 0f), new Vector2(4.4f, 0.45f), "Ground", new Color(0.46f, 0.44f, 0.42f));
-            CreateBlock("BldgA_StairLanding3", envRoot.transform, sprites["TileGround"], new Vector3(174.2f, 2.30f, 0f), new Vector2(5.8f, 0.45f), "Ground", new Color(0.48f, 0.46f, 0.44f));
+            // Cutaway Stairs Floor 1 -> Floor 2 -> Roof Deck
+            if (sprites.TryGetValue("InteriorStairs", out Sprite stairSp) && stairSp != null)
+            {
+                CreateSimpleSpriteObj("BldgA_StairsFloor1", envRoot.transform, stairSp, new Vector3(32.5f, -2.50f, 0f), -1);
+                CreateSimpleSpriteObj("BldgA_StairsFloor2", envRoot.transform, stairSp, new Vector3(29.8f, 0.18f, 0f), -1);
+            }
+            CreateOneWayPlatform("BldgA_StairStep1", envRoot.transform, sprites["TileGround"], new Vector3(31.8f, -1.62f, 0f), new Vector2(1.4f, 0.18f), new Color(0.42f, 0.36f, 0.30f));
+            CreateOneWayPlatform("BldgA_StairStep2", envRoot.transform, sprites["TileGround"], new Vector3(33.0f, -0.78f, 0f), new Vector2(1.4f, 0.18f), new Color(0.42f, 0.36f, 0.30f));
+            CreateOneWayPlatform("BuildingA_Floor2", envRoot.transform, sprites["TileGround"], new Vector3(31.2f, 0.05f, 0f), new Vector2(5.9f, 0.26f), new Color(0.35f, 0.33f, 0.32f));
+            CreateOneWayPlatform("BldgA_StairStep3", envRoot.transform, sprites["TileGround"], new Vector3(30.5f, 0.98f, 0f), new Vector2(1.4f, 0.18f), new Color(0.42f, 0.36f, 0.30f));
+            CreateOneWayPlatform("BldgA_StairStep4", envRoot.transform, sprites["TileGround"], new Vector3(29.3f, 1.78f, 0f), new Vector2(1.4f, 0.18f), new Color(0.42f, 0.36f, 0.30f));
 
-            CreatePickup("Ammo_Stairwell", new Vector3(167.8f, 1.4f, 0f), sprites["AmmoBox"], LootType.PistolAmmo, 12);
-            CreateTableWithNote("TableNote_ApartmentLobby", envRoot.transform, sprites, new Vector3(166.5f, -2.5f, 0f), "doc_apt",
+            CreateTableWithNote("TableNote_ApartmentLobby", envRoot.transform, sprites, new Vector3(29.6f, -2.5f, 0f), "doc_apt",
                 "TENANT NOTE — ROOFTOP BRIDGE",
                 "Infected overran the street! We nailed heavy timber planks from our roof across to the building next door.\n\nHeard the medical team carried the Eastern Tunnel Keycard into the Field Clinic past Safehouse 01.",
-                "HINT: Climb Stairwell -> Rooftop Planks -> Safehouse -> Field Clinic.");
+                "HINT: Climb Interior Stairs -> Rooftop Planks -> Safehouse -> Field Clinic.");
+            if (sprites.TryGetValue("ShelterBed", out Sprite bedSp) && bedSp != null)
+            {
+                CreateSimpleSpriteObj("BldgA_Floor2Bed", envRoot.transform, bedSp, new Vector3(32.5f, 0.18f, 0f), 1);
+            }
+            CreatePickup("Ammo_Stairwell", new Vector3(31.0f, 0.65f, 0f), sprites["AmmoBox"], LootType.PistolAmmo, 12);
 
-            GameObject bldgALobbySpawn = new GameObject("BldgALobbySpawn");
-            bldgALobbySpawn.transform.position = new Vector3(163.2f, -1.6f, 0f);
-            GameObject bldgAStreetSpawn = new GameObject("BldgAStreetSpawn");
-            bldgAStreetSpawn.transform.position = new Vector3(29.5f, -1.6f, 0f);
-            GameObject bldgARoofSpawn = new GameObject("BldgARoofSpawn");
-            bldgARoofSpawn.transform.position = new Vector3(31.6f, 3.55f, 0f);
-            GameObject bldgAStairTopSpawn = new GameObject("BldgAStairTopSpawn");
-            bldgAStairTopSpawn.transform.position = new Vector3(173.8f, 3.45f, 0f);
+            CreateHangingBulb("BldgABulb_F1", envRoot.transform, sprites, new Vector3(30.6f, -0.08f, 0f), new Color(0.95f, 0.78f, 0.56f, 1f), 0.95f, 6.2f, streetLampLights);
+            CreateHangingBulb("BldgABulb_F2", envRoot.transform, sprites, new Vector3(31.5f, 2.28f, 0f), new Color(0.86f, 0.90f, 1f, 1f), 1.0f, 6.5f, streetLampLights);
 
-            // Doors connecting Street <-> Building A Lobby -> Stairwell Top <-> Building A Rooftop
-            GameObject bldgADoorIn = CreateSimpleSpriteObj("BldgA_StreetDoor", envRoot.transform, sprites["Door"], new Vector3(29.5f, -1.5f, 0f), 4);
-            bldgADoorIn.AddComponent<BoxCollider2D>().isTrigger = true;
-            bldgADoorIn.AddComponent<DoorInteractable>().Configure("Apartment A Entrance", false, "", bldgALobbySpawn.transform, false);
-
-            GameObject bldgADoorBack = CreateSimpleSpriteObj("BldgA_LobbyExitDoor", envRoot.transform, sprites["Door"], new Vector3(161.8f, -1.5f, 0f), 4);
-            bldgADoorBack.AddComponent<BoxCollider2D>().isTrigger = true;
-            bldgADoorBack.AddComponent<DoorInteractable>().Configure("Exit to Street", false, "", bldgAStreetSpawn.transform, false);
-
-            GameObject bldgADoorRoof = CreateSimpleSpriteObj("BldgA_RoofAccessDoor", envRoot.transform, sprites["Door"], new Vector3(175.8f, 3.52f, 0f), 4);
-            bldgADoorRoof.AddComponent<BoxCollider2D>().isTrigger = true;
-            bldgADoorRoof.AddComponent<DoorInteractable>().Configure("Rooftop Exit", false, "", bldgARoofSpawn.transform, false);
-
-            // Brick/concrete rooftop stairwell bulkhead wall+roof housing the rooftop return door
+            // Brick/concrete rooftop stairwell bulkhead housing atop Roof Deck (cosmetic exit hatch)
             if (sprites.TryGetValue("RoofStairBulkhead", out Sprite bulkheadSp) && bulkheadSp != null)
             {
                 CreateSimpleSpriteObj("ApartmentA_RoofBulkhead", envRoot.transform, bulkheadSp, new Vector3(29.5f, 2.60f, 0f), 0);
             }
-            GameObject bldgADoorRoofReturn = CreateSimpleSpriteObj("BldgA_RoofReturnDoor", envRoot.transform, sprites["Door"], new Vector3(29.5f, 3.60f, 0f), 4);
-            bldgADoorRoofReturn.AddComponent<BoxCollider2D>().isTrigger = true;
-            bldgADoorRoofReturn.AddComponent<DoorInteractable>().Configure("Stairwell Return", false, "", bldgAStairTopSpawn.transform, false);
 
-            // Building A Roof Deck + Wooden Plank Bridge + Building B Roof Deck + Fire Escape Descent
-            CreateOneWayPlatform("BuildingA_RoofDeck", envRoot.transform, sprites["TileGround"], new Vector3(31.0f, 2.45f, 0f), new Vector2(6.0f, 0.34f), new Color(0.32f, 0.34f, 0.38f));
+            // Building A Roof Deck (One-Way Climbable + Shadow Caster) + Wooden Plank Bridge + Building B Roof Deck + Fire Escape Descent
+            AddShadowCaster(CreateOneWayPlatform("BuildingA_RoofDeck", envRoot.transform, sprites["TileGround"], new Vector3(31.2f, 2.45f, 0f), new Vector2(6.5f, 0.34f), new Color(0.32f, 0.34f, 0.38f)));
+            CreateCutawayExteriorOverlay("ApartmentBlockA_Facade", envRoot.transform, bldgSp, new Vector2(31.2f, 0.02f), new Vector2(6.6f, 5.10f), new Vector2(5.9f, 4.9f));
 
             GameObject plankGo = new GameObject("WoodenPlankBridge");
             plankGo.transform.SetParent(envRoot.transform);
@@ -1374,16 +1384,30 @@ namespace QuarantineBreach.Editor
             CreatePickup("Ammo_Rooftop", new Vector3(37.25f, 3.05f, 0f), sprites["AmmoBox"], LootType.RifleAmmo, 18);
 
             // =========================================================================
-            // ZONE 3: SAFEHOUSE 01 (x = +55 to +72) — Rest, Save, Upgrade
+            // ZONE 3: SAFEHOUSE 01 (x = +55 to +69) — Rest, Save, Upgrade (Cutaway Shelter)
             // =========================================================================
-            if (sprites.TryGetValue("SafehouseExterior", out Sprite safeExtSp) && safeExtSp != null)
+            if (sprites.TryGetValue("CutawayRoomWall_Safehouse", out Sprite safeWallSp) && safeWallSp != null)
+            {
+                GameObject safeWallGo = CreateSimpleSpriteObj("SafehouseBackdrop", envRoot.transform, safeWallSp, new Vector3(62f, -2.5f, 0f), -3);
+                safeWallGo.transform.localScale = new Vector3(13.0f / 8.0f, 5.2f / 5.0f, 1f);
+            }
+            else if (sprites.TryGetValue("SafehouseExterior", out Sprite safeExtSp) && safeExtSp != null)
             {
                 GameObject safeExtGo = CreateSimpleSpriteObj("SafehouseBackdrop", envRoot.transform, safeExtSp, new Vector3(62f, -2.5f, 0f), -3);
                 safeExtGo.transform.localScale = new Vector3(1.5f, 1.0f, 1f);
             }
             else
             {
-                CreateBlock("SafehouseBackdrop", envRoot.transform, sprites["TileGround"], new Vector3(62f, 0.2f, 0f), new Vector2(15f, 5.5f), "Default", new Color(0.22f, 0.25f, 0.22f), -3);
+                CreateBlock("SafehouseBackdrop", envRoot.transform, sprites["TileGround"], new Vector3(62f, 0.2f, 0f), new Vector2(13f, 5.2f), "Default", new Color(0.22f, 0.25f, 0.22f), -3);
+            }
+            AddShadowCaster(CreateBlock("SafehouseRoof", envRoot.transform, sprites["TileGround"], new Vector3(62f, 2.75f, 0f), new Vector2(13.4f, 0.42f), "Ground", new Color(0.24f, 0.26f, 0.25f), 3));
+
+            if (bedSp != null) CreateSimpleSpriteObj("SafehouseBed", envRoot.transform, bedSp, new Vector3(56.6f, -2.5f, 0f), 2);
+            if (shelfSp != null) CreateSimpleSpriteObj("SafehouseBookshelf", envRoot.transform, shelfSp, new Vector3(67.4f, -2.5f, 0f), 2);
+            if (sprites.TryGetValue("HangingBulbLamp", out Sprite safeBulbSp) && safeBulbSp != null)
+            {
+                CreateSimpleSpriteObj("SafehouseBulb_L", envRoot.transform, safeBulbSp, new Vector3(58.8f, 2.54f, 0f), 4);
+                CreateSimpleSpriteObj("SafehouseBulb_R", envRoot.transform, safeBulbSp, new Vector3(65.2f, 2.54f, 0f), 4);
             }
 
             GameObject safeLightGo = new GameObject("SafehouseLight2D");
@@ -1393,6 +1417,8 @@ namespace QuarantineBreach.Editor
             safeLight.color = new Color(1f, 0.85f, 0.55f, 1f);
             safeLight.intensity = 1.4f;
             safeLight.pointLightOuterRadius = 10f;
+            safeLight.shadowsEnabled = true;
+            safeLight.shadowIntensity = 0.78f;
             safeLight.enabled = false;
 
             GameObject genObj = CreateSimpleSpriteObj("SafehouseGenerator", envRoot.transform, sprites["Generator"], new Vector3(58.5f, -1.85f, 0f), 4);
@@ -1417,51 +1443,62 @@ namespace QuarantineBreach.Editor
 
             CreateBlock("Platform_Catwalk1", envRoot.transform, sprites["TileGround"], new Vector3(84.5f, -0.2f, 0f), new Vector2(4.2f, 0.5f), "Ground", new Color(0.46f, 0.45f, 0.42f));
             CreateBlock("Platform_Catwalk2", envRoot.transform, sprites["TileGround"], new Vector3(91f, 1.0f, 0f), new Vector2(4.8f, 0.5f), "Ground", new Color(0.46f, 0.45f, 0.42f));
-            CreateBlock("ClinicYardCoverWall", envRoot.transform, sprites["TileGround"], new Vector3(95.5f, -1.55f, 0f), new Vector2(1.1f, 1.9f), "Obstacle", new Color(0.38f, 0.38f, 0.42f));
-            CreateBarbedWireHazard("BarbedWireHazard_3", envRoot.transform, sprites["BarbedWire"], new Vector3(99.5f, -2.14f, 0f));
+            AddShadowCaster(CreateBlock("ClinicYardCoverWall", envRoot.transform, sprites["TileGround"], new Vector3(95.5f, -1.55f, 0f), new Vector2(1.1f, 1.9f), "Obstacle", new Color(0.38f, 0.38f, 0.42f)));
+            CreateBarbedWireHazard("BarbedWireHazard_3", envRoot.transform, sprites["BarbedWire"], new Vector3(98.5f, -2.14f, 0f));
 
             CreatePickup("Ammo_Catwalk", new Vector3(91f, 1.75f, 0f), sprites["AmmoBox"], LootType.PistolAmmo, 16);
-            CreateContainer("SupplyCrate_ClinicYard", new Vector3(102.5f, -2.0f, 0f), sprites["LootSupplyCrate"], 0, 20, 30, 1);
+            CreateContainer("SupplyCrate_ClinicYard", new Vector3(100.1f, -2.0f, 0f), sprites["LootSupplyCrate"], 0, 20, 30, 1);
 
-            // Field Clinic Exterior + Isolated Interior (x = 240..262)
-            if (sprites.TryGetValue("ClinicExterior", out Sprite clExtSp) && clExtSp != null)
+            // In-Place 2-Story Cutaway Field Clinic (x = 102.0..112.0, y = -2.50..+2.55)
+            if (sprites.TryGetValue("CutawayRoomWall_Clinic", out Sprite clWallSp) && clWallSp != null)
             {
-                CreateSimpleSpriteObj("ClinicFacade", envRoot.transform, clExtSp, new Vector3(107f, -2.5f, 0f), -2);
+                GameObject clWall = CreateSimpleSpriteObj("ClinicCutawayWall", envRoot.transform, clWallSp, new Vector3(107f, -2.5f, 0f), -3);
+                clWall.transform.localScale = new Vector3(10.0f / 8.0f, 5.05f / 5.0f, 1f);
             }
             else
             {
-                CreateBlock("ClinicFacade", envRoot.transform, sprites["TileGround"], new Vector3(107f, 0.2f, 0f), new Vector2(7f, 5.5f), "Default", new Color(0.26f, 0.30f, 0.32f), -2);
+                CreateBlock("ClinicCutawayWall", envRoot.transform, sprites["TileGround"], new Vector3(107f, 0.0f, 0f), new Vector2(10.0f, 5.0f), "Default", new Color(0.15f, 0.19f, 0.19f), -3);
             }
-            CreateBlock("ClinicWallBackdrop", envRoot.transform, sprites["TileGround"], new Vector3(251f, 0.5f, 0f), new Vector2(20f, 8f), "Default", new Color(0.15f, 0.19f, 0.19f), -4);
-            CreateBlock("ClinicFloor", envRoot.transform, sprites["TileGround"], new Vector3(251f, -3.5f, 0f), new Vector2(20f, 2f), "Ground", new Color(0.45f, 0.48f, 0.48f));
-            CreateBlock("ClinicWallL", envRoot.transform, sprites["TileGround"], new Vector3(241.5f, 0.5f, 0f), new Vector2(1f, 8f), "Ground", new Color(0.32f, 0.36f, 0.36f));
-            CreateBlock("ClinicWallR", envRoot.transform, sprites["TileGround"], new Vector3(260.5f, 0.5f, 0f), new Vector2(1f, 8f), "Ground", new Color(0.32f, 0.36f, 0.36f));
-            CreateBlock("ClinicCeiling", envRoot.transform, sprites["TileGround"], new Vector3(251f, 4.5f, 0f), new Vector2(20f, 1f), "Ground", new Color(0.25f, 0.28f, 0.28f));
-            CreateStreetLamp("ClinicInteriorLight", envRoot.transform, new Vector3(251f, 2.2f, 0f), new Color(0.78f, 0.95f, 0.88f, 1f), 1.0f, 11f);
+            AddShadowCaster(CreateBlock("ClinicRoof", envRoot.transform, sprites["TileGround"], new Vector3(107f, 2.55f, 0f), new Vector2(10.3f, 0.38f), "Ground", new Color(0.24f, 0.28f, 0.29f), 3));
+            AddShadowCaster(CreateBlock("ClinicWallL_Upper", envRoot.transform, sprites["TileGround"], new Vector3(102.15f, 1.04f, 0f), new Vector2(0.35f, 2.84f), "Ground", new Color(0.29f, 0.33f, 0.34f), 3));
+            AddShadowCaster(CreateBlock("ClinicWallR_Upper", envRoot.transform, sprites["TileGround"], new Vector3(111.85f, 1.04f, 0f), new Vector2(0.35f, 2.84f), "Ground", new Color(0.29f, 0.33f, 0.34f), 3));
 
-            GameObject clInSpawn = new GameObject("ClinicInsideSpawn");
-            clInSpawn.transform.position = new Vector3(244.5f, -1.6f, 0f);
-            GameObject clOutSpawn = new GameObject("ClinicOutsideSpawn");
-            clOutSpawn.transform.position = new Vector3(107f, -1.6f, 0f);
+            CreateDoorBarrier("ClinicDoor_Left", "FieldClinicDoor", envRoot.transform, sprites, new Vector3(102.15f, -2.5f, 0f), false, "");
+            CreateDoorBarrier("ClinicDoor_Right", "FieldClinicExitDoor", envRoot.transform, sprites, new Vector3(111.85f, -2.5f, 0f), false, "");
 
-            GameObject clDoorOut = CreateSimpleSpriteObj("ClinicDoor_Out", envRoot.transform, sprites["Door"], new Vector3(107f, -1.5f, 0f), 4);
-            clDoorOut.AddComponent<BoxCollider2D>().isTrigger = true;
-            clDoorOut.AddComponent<DoorInteractable>().Configure("FieldClinicDoor", false, "", clInSpawn.transform, false);
-
-            GameObject clDoorIn = CreateSimpleSpriteObj("ClinicDoor_In", envRoot.transform, sprites["Door"], new Vector3(243.2f, -1.5f, 0f), 4);
-            clDoorIn.AddComponent<BoxCollider2D>().isTrigger = true;
-            clDoorIn.AddComponent<DoorInteractable>().Configure("FieldClinicExitDoor", false, "", clOutSpawn.transform, false);
-
-            CreatePickup("Unlock_Shotgun", new Vector3(249f, -2.0f, 0f), sprites["Shotgun"] != null ? sprites["Shotgun"] : sprites["Weapon"], LootType.WeaponUnlock, 12, "shotgun",
-                WeaponType.Shotgun, "Recovered Pump Shotgun!", "Fight past the Brute guarding the Eastern Tunnel Gate.");
-            CreatePickup("Ammo_Shotgun_01", new Vector3(252f, -2.0f, 0f), sprites["AmmoBox"], LootType.ShotgunAmmo, 12);
-            CreatePickup("Medkit_Clinic", new Vector3(255.5f, -2.0f, 0f), sprites["Medkit"], LootType.Medkit, 1);
-            CreatePickup("Key_Tunnel", new Vector3(258f, -2.0f, 0f), sprites["KeyItem"], LootType.Key, 1, "TunnelKey",
-                WeaponType.Pistol, "Acquired Underground Tunnel Keycard!", "Unlock the Eastern Tunnel Gate at the end of the quarantine road.");
-            CreateTableWithNote("TableNote_Clinic", envRoot.transform, sprites, new Vector3(246.8f, -2.5f, 0f), "doc_3",
+            // Floor 1 Clinic Triage + Interior Stairs to Loft
+            CreateTableWithNote("TableNote_Clinic", envRoot.transform, sprites, new Vector3(104.2f, -2.5f, 0f), "doc_3",
                 "EMERGENCY CLINIC REPORT",
-                "SPECIMEN ALERT: Eastern highway collapsed under fallen building ruins — no exit above ground!\n\nA heavy Brute guards the Subway Tunnel Entrance just before the rubble.\nTake the Pump Shotgun and Tunnel Keycard to descend into the Subway.",
-                "HINT: Grab the Tunnel Keycard on the far right, defeat the Brute, and enter the Subway Tunnel!");
+                "SPECIMEN ALERT: Eastern highway collapsed under fallen building ruins — no exit above ground!\n\nA heavy Brute guards the Subway Tunnel Entrance just before the rubble.\nClimb to the Clinic Loft above for the Pump Shotgun and Tunnel Keycard.",
+                "HINT: Grab the Tunnel Keycard on the Clinic Loft, defeat the Brute, and enter the Subway Tunnel!");
+            if (sprites.TryGetValue("ClinicBed", out Sprite clBedSp) && clBedSp != null)
+            {
+                CreateSimpleSpriteObj("ClinicTriageBed", envRoot.transform, clBedSp, new Vector3(106.4f, -2.5f, 0f), 1);
+            }
+            CreatePickup("Medkit_Clinic", new Vector3(106.4f, -1.35f, 0f), sprites["Medkit"], LootType.Medkit, 1);
+
+            if (stairSp != null)
+            {
+                CreateSimpleSpriteObj("Clinic_StairsFloor1", envRoot.transform, stairSp, new Vector3(110.0f, -2.50f, 0f), -1);
+            }
+            CreateOneWayPlatform("Clinic_StairStep1", envRoot.transform, sprites["TileGround"], new Vector3(109.7f, -1.35f, 0f), new Vector2(1.5f, 0.18f), new Color(0.40f, 0.42f, 0.44f));
+            CreateOneWayPlatform("Clinic_Floor2Loft", envRoot.transform, sprites["TileGround"], new Vector3(106.4f, -0.15f, 0f), new Vector2(7.8f, 0.26f), new Color(0.32f, 0.36f, 0.37f));
+
+            if (shelfSp != null)
+            {
+                CreateSimpleSpriteObj("ClinicLoftBookshelf", envRoot.transform, shelfSp, new Vector3(103.5f, -0.02f, 0f), 1);
+            }
+            CreatePickup("Unlock_Shotgun", new Vector3(105.0f, 0.50f, 0f), sprites["Shotgun"] != null ? sprites["Shotgun"] : sprites["Weapon"], LootType.WeaponUnlock, 12, "shotgun",
+                WeaponType.Shotgun, "Recovered Pump Shotgun!", "Fight past the Brute guarding the Eastern Tunnel Gate.");
+            CreatePickup("Ammo_Shotgun_01", new Vector3(106.9f, 0.50f, 0f), sprites["AmmoBox"], LootType.ShotgunAmmo, 12);
+            CreatePickup("Key_Tunnel", new Vector3(108.8f, 0.50f, 0f), sprites["KeyItem"], LootType.Key, 1, "TunnelKey",
+                WeaponType.Pistol, "Acquired Underground Tunnel Keycard!", "Unlock the Eastern Tunnel Gate at the end of the quarantine road.");
+
+            CreateHangingBulb("ClinicBulb_F1", envRoot.transform, sprites, new Vector3(106.0f, -0.28f, 0f), new Color(0.76f, 0.96f, 0.88f, 1f), 1.05f, 7.2f, streetLampLights);
+            CreateHangingBulb("ClinicBulb_Loft", envRoot.transform, sprites, new Vector3(106.5f, 2.36f, 0f), new Color(0.84f, 0.94f, 1f, 1f), 0.95f, 7.0f, streetLampLights);
+
+            Sprite clExtSp = sprites.TryGetValue("ClinicExterior", out Sprite cle) ? cle : sprites["TileGround"];
+            CreateCutawayExteriorOverlay("ClinicFacade", envRoot.transform, clExtSp, new Vector2(107f, 0.02f), new Vector2(10.2f, 5.15f), new Vector2(9.3f, 4.9f));
 
             // Secondary Generator Checkpoint outside Clinic before the Brute Gauntlet
             GameObject genLight2Go = new GameObject("CheckpointLight2D");
@@ -1483,7 +1520,7 @@ namespace QuarantineBreach.Editor
             CreateBlock("Crate_Checkpoint1", envRoot.transform, sprites["Crate"], new Vector3(122f, -2.0f, 0f), new Vector2(1f, 1f), "Ground", Color.white, 3);
             CreateBlock("Crate_Checkpoint2", envRoot.transform, sprites["Crate"], new Vector3(122f, -1.0f, 0f), new Vector2(1f, 1f), "Ground", Color.white, 3);
             CreateBlock("Platform_CheckpointCatwalk", envRoot.transform, sprites["TileGround"], new Vector3(129f, 0.6f, 0f), new Vector2(5.0f, 0.5f), "Ground", new Color(0.45f, 0.46f, 0.50f));
-            CreateBlock("CheckpointCoverWall", envRoot.transform, sprites["TileGround"], new Vector3(134f, -1.55f, 0f), new Vector2(1.1f, 1.9f), "Obstacle", new Color(0.38f, 0.36f, 0.38f));
+            AddShadowCaster(CreateBlock("CheckpointCoverWall", envRoot.transform, sprites["TileGround"], new Vector3(134f, -1.55f, 0f), new Vector2(1.1f, 1.9f), "Obstacle", new Color(0.38f, 0.36f, 0.38f)));
 
             CreatePickup("Ammo_Shotgun_02", new Vector3(128.5f, 1.35f, 0f), sprites["AmmoBox"], LootType.ShotgunAmmo, 12);
             CreatePickup("Medkit_Checkpoint", new Vector3(130.5f, 1.35f, 0f), sprites["Medkit"], LootType.Medkit, 1);
@@ -1493,7 +1530,7 @@ namespace QuarantineBreach.Editor
             // =========================================================================
             if (sprites.TryGetValue("JerseyBarrier", out Sprite barrierSp) && barrierSp != null)
             {
-                float[] barrierXs = { -17.5f, 16.0f, 33.4f, 52.0f, 74.5f, 119.5f, 132.5f };
+                float[] barrierXs = { -17.5f, 15.6f, 71.0f, 52.0f, 74.5f, 119.5f, 132.5f };
                 for (int i = 0; i < barrierXs.Length; i++)
                 {
                     CreateSimpleSpriteObj($"JerseyBarrier_{i}", envRoot.transform, barrierSp, new Vector3(barrierXs[i], -2.5f, 0f), 2);
@@ -1501,7 +1538,7 @@ namespace QuarantineBreach.Editor
             }
             if (sprites.TryGetValue("QuarantineSignProp", out Sprite signSp) && signSp != null)
             {
-                float[] signXs = { -15.2f, 26.8f, 53.0f, 118.2f };
+                float[] signXs = { -15.2f, 27.25f, 53.0f, 118.2f };
                 for (int i = 0; i < signXs.Length; i++)
                 {
                     CreateSimpleSpriteObj($"QuarantineSign_{i}", envRoot.transform, signSp, new Vector3(signXs[i], -2.5f, 0f), 1);
@@ -1521,7 +1558,7 @@ namespace QuarantineBreach.Editor
                 {
                     new Vector3(-5.5f, -2.42f, 0f),
                     new Vector3(43.2f, 2.65f, 0f),
-                    new Vector3(171.0f, -2.42f, 0f),
+                    new Vector3(31.0f, -2.42f, 0f),
                     new Vector3(88.5f, -2.42f, 0f),
                     new Vector3(138.0f, -2.42f, 0f)
                 };
@@ -1532,7 +1569,7 @@ namespace QuarantineBreach.Editor
             }
             if (sprites.TryGetValue("Barrel", out Sprite barrelSp) && barrelSp != null)
             {
-                float[] barrelXs = { -14f, -3f, 27.6f, 54.5f, 75f, 94.5f, 120.5f, 143.5f };
+                float[] barrelXs = { -14f, -3f, 15.0f, 54.5f, 75f, 94.5f, 120.5f, 143.5f };
                 for (int i = 0; i < barrelXs.Length; i++)
                 {
                     Vector3 bPos = new Vector3(barrelXs[i], -2.0f, 0f);
@@ -1557,13 +1594,13 @@ namespace QuarantineBreach.Editor
             // =========================================================================
             SpawnEnemyInScene(walkerPrefab, "Walker_Street1", new Vector3(-5.5f, -1.5f, 0f));
             SpawnEnemyInScene(walkerPrefab, "Walker_Street2", new Vector3(10.5f, -1.5f, 0f));
-            SpawnEnemyInScene(walkerPrefab, "Walker_BldgALobby", new Vector3(170.5f, -1.5f, 0f));
+            SpawnEnemyInScene(walkerPrefab, "Walker_BldgALobby", new Vector3(31.2f, -1.5f, 0f));
             SpawnEnemyInScene(runnerPrefab, "Runner_RooftopB", new Vector3(43.2f, 3.55f, 0f));
             SpawnEnemyInScene(walkerPrefab, "Walker_PostBridge", new Vector3(52.5f, -1.5f, 0f));
             SpawnEnemyInScene(runnerPrefab, "Runner_Bridge", new Vector3(82f, -1.5f, 0f));
             SpawnEnemyInScene(walkerPrefab, "Walker_Yard1", new Vector3(89f, -1.5f, 0f));
             SpawnEnemyInScene(walkerPrefab, "Walker_Yard2", new Vector3(97f, -1.5f, 0f));
-            SpawnEnemyInScene(walkerPrefab, "Walker_ClinicInterior", new Vector3(254f, -1.5f, 0f));
+            SpawnEnemyInScene(walkerPrefab, "Walker_ClinicInterior", new Vector3(108.4f, -1.5f, 0f));
             SpawnEnemyInScene(runnerPrefab, "Runner_Checkpoint", new Vector3(125f, -1.5f, 0f));
             SpawnEnemyInScene(brutePrefab, "Brute_Gatekeeper", new Vector3(138f, -1.4f, 0f));
             SpawnEnemyInScene(walkerPrefab, "Walker_Final", new Vector3(143f, -1.5f, 0f));
@@ -1643,10 +1680,144 @@ namespace QuarantineBreach.Editor
             light.color = color;
             light.intensity = intensity;
             light.pointLightOuterRadius = radius;
+            light.shadowsEnabled = true;
+            light.shadowIntensity = 0.82f;
             return light;
         }
 
-        private static void CreateOneWayPlatform(string name, Transform parent, Sprite sprite, Vector3 pos, Vector2 size, Color tint)
+        private static ShadowCaster2D AddShadowCaster(GameObject go)
+        {
+            if (go == null) return null;
+            ShadowCaster2D sc = go.GetComponent<ShadowCaster2D>();
+            if (sc == null) sc = go.AddComponent<ShadowCaster2D>();
+            sc.castingOption = ShadowCaster2D.ShadowCastingOptions.CastShadow;
+            sc.castsShadows = true;
+            return sc;
+        }
+
+        private static void CreatePostProcessVolume(Transform parent)
+        {
+            const string profilePath = "Assets/Settings/Chapter1PostProcess.asset";
+            VolumeProfile existing = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
+            if (existing != null) AssetDatabase.DeleteAsset(profilePath);
+
+            VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+
+            ColorAdjustments colorAdj = profile.Add<ColorAdjustments>(true);
+            colorAdj.postExposure.Override(0.08f);
+            colorAdj.contrast.Override(18f);
+            colorAdj.saturation.Override(-34f);
+            colorAdj.colorFilter.Override(new Color(0.92f, 0.94f, 0.98f, 1f));
+
+            Vignette vignette = profile.Add<Vignette>(true);
+            vignette.color.Override(new Color(0.02f, 0.025f, 0.03f, 1f));
+            vignette.intensity.Override(0.36f);
+            vignette.smoothness.Override(0.45f);
+
+            FilmGrain grain = profile.Add<FilmGrain>(true);
+            grain.type.Override(FilmGrainLookup.Medium2);
+            grain.intensity.Override(0.22f);
+            grain.response.Override(0.75f);
+
+            Bloom bloom = profile.Add<Bloom>(true);
+            bloom.threshold.Override(0.96f);
+            bloom.intensity.Override(0.32f);
+            bloom.scatter.Override(0.55f);
+
+            AssetDatabase.CreateAsset(profile, profilePath);
+            foreach (VolumeComponent comp in profile.components)
+            {
+                if (comp != null && !AssetDatabase.IsSubAsset(comp))
+                {
+                    AssetDatabase.AddObjectToAsset(comp, profile);
+                }
+            }
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            GameObject volGo = new GameObject("Chapter1PostProcessVolume");
+            if (parent != null) volGo.transform.SetParent(parent, false);
+            Volume vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 10f;
+            vol.sharedProfile = profile;
+        }
+
+        private static void CreateCutawayExteriorOverlay(
+            string name,
+            Transform parent,
+            Sprite sprite,
+            Vector2 visualCenter,
+            Vector2 visualSize,
+            Vector2 interiorBoundsSize)
+        {
+            if (sprite == null) return;
+            Bounds b = sprite.bounds;
+            float sx = visualSize.x / Mathf.Max(0.1f, b.size.x);
+            float sy = visualSize.y / Mathf.Max(0.1f, b.size.y);
+            float bottomY = visualCenter.y - visualSize.y * 0.5f;
+
+            GameObject overlayGo = CreateSimpleSpriteObj(name, parent, sprite, Vector3.zero, 14);
+            overlayGo.transform.localScale = new Vector3(sx, sy, 1f);
+            overlayGo.transform.position = new Vector3(visualCenter.x, bottomY - b.min.y * sy, 0f);
+            SpriteRenderer sr = overlayGo.GetComponent<SpriteRenderer>();
+
+            GameObject faderGo = new GameObject(name + "_CutawayFade");
+            faderGo.transform.SetParent(parent, false);
+            faderGo.AddComponent<CutawayBuildingFade>().Configure(visualCenter, interiorBoundsSize, new[] { sr });
+        }
+
+        private static GameObject CreateDoorBarrier(
+            string goName,
+            string doorLabel,
+            Transform parent,
+            Dictionary<string, Sprite> sprites,
+            Vector3 floorPos,
+            bool locked,
+            string keyId)
+        {
+            Sprite closedSp = sprites.TryGetValue("CrossSectionDoor_Closed", out Sprite dc) && dc != null ? dc : sprites["Door"];
+            Sprite openSp = sprites.TryGetValue("CrossSectionDoor_Open", out Sprite doSp) && doSp != null ? doSp : closedSp;
+
+            GameObject doorGo = CreateSimpleSpriteObj(goName, parent, closedSp, floorPos, 15);
+            BoxCollider2D triggerCol = doorGo.AddComponent<BoxCollider2D>();
+            triggerCol.isTrigger = true;
+            triggerCol.offset = new Vector2(0f, 1.05f);
+            triggerCol.size = new Vector2(1.45f, 2.1f);
+            ShadowCaster2D caster = AddShadowCaster(doorGo);
+
+            GameObject blockerGo = new GameObject("DoorPhysicalBlocker");
+            blockerGo.transform.SetParent(doorGo.transform, false);
+            blockerGo.transform.localPosition = new Vector3(0f, 1.05f, 0f);
+            int obsLayer = LayerMask.NameToLayer("Obstacle");
+            if (obsLayer >= 0) blockerGo.layer = obsLayer;
+            BoxCollider2D solidCol = blockerGo.AddComponent<BoxCollider2D>();
+            solidCol.size = new Vector2(0.26f, 2.1f);
+
+            doorGo.AddComponent<DoorInteractable>().Configure(doorLabel, locked, keyId, null, true, solidCol, caster, closedSp, openSp);
+            return doorGo;
+        }
+
+        private static Light2D CreateHangingBulb(
+            string name,
+            Transform parent,
+            Dictionary<string, Sprite> sprites,
+            Vector3 ceilingAttachPos,
+            Color color,
+            float intensity,
+            float radius,
+            List<Light2D> flickerList = null)
+        {
+            if (sprites.TryGetValue("HangingBulbLamp", out Sprite bulbSp) && bulbSp != null)
+            {
+                CreateSimpleSpriteObj(name + "_Fixture", parent, bulbSp, ceilingAttachPos, 4);
+            }
+            Light2D bulbLight = CreateStreetLamp(name + "_Light2D", parent, ceilingAttachPos + new Vector3(0f, -0.68f, 0f), color, intensity, radius);
+            if (flickerList != null) flickerList.Add(bulbLight);
+            return bulbLight;
+        }
+
+        private static GameObject CreateOneWayPlatform(string name, Transform parent, Sprite sprite, Vector3 pos, Vector2 size, Color tint)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent);
@@ -1669,6 +1840,7 @@ namespace QuarantineBreach.Editor
             PlatformEffector2D eff = go.AddComponent<PlatformEffector2D>();
             eff.useOneWay = true;
             eff.surfaceArc = 160f;
+            return go;
         }
 
         private static void CreateBarbedWireHazard(string name, Transform parent, Sprite sprite, Vector3 pos)
@@ -1735,28 +1907,42 @@ namespace QuarantineBreach.Editor
             SafehouseUI safehouse = canvasGo.AddComponent<SafehouseUI>();
             DocumentNoteUI docUI = canvasGo.AddComponent<DocumentNoteUI>();
 
-            // Top-Left: HP Bar & Medkit/Scrap
-            Slider hpSlider = CreateSlider(canvasGo.transform, "HPSlider", new Vector2(0.14f, 0.93f), new Vector2(260f, 22f), new Color(0.75f, 0.14f, 0.14f), whiteSprite);
-            Text hpText = CreateText(canvasGo.transform, "HPText", "HP 100 / 100", 15, TextAnchor.MiddleLeft, Color.white, new Vector2(0.14f, 0.885f), new Vector2(260f, 26f));
-            Text medText = CreateText(canvasGo.transform, "MedkitText", "MEDKIT [E]: 1/3", 15, TextAnchor.MiddleLeft, new Color(0.95f, 0.5f, 0.5f), new Vector2(0.14f, 0.845f), new Vector2(260f, 24f));
-            Text scrText = CreateText(canvasGo.transform, "ScrapText", "SCRAP: 15", 15, TextAnchor.MiddleLeft, new Color(0.95f, 0.82f, 0.35f), new Vector2(0.14f, 0.808f), new Vector2(260f, 24f));
-            Text keyText = CreateText(canvasGo.transform, "KeysText", "KEYS: None", 14, TextAnchor.MiddleLeft, new Color(0.8f, 0.9f, 1f), new Vector2(0.14f, 0.772f), new Vector2(260f, 24f));
+            // Top-Left: Charcoal Sketchy Survival Vitals Card
+            GameObject statsCard = CreatePanel(canvasGo.transform, "HUD_StatsCard", new Vector2(292f, 168f), whiteSprite, new Vector2(0.142f, 0.858f));
+            statsCard.GetComponent<Image>().color = new Color(0.06f, 0.065f, 0.075f, 0.78f);
+            GameObject statsTrim = CreatePanel(statsCard.transform, "StatsCardTrim", new Vector2(292f, 2f), whiteSprite, new Vector2(0.5f, 0f));
+            statsTrim.GetComponent<Image>().color = new Color(0.52f, 0.50f, 0.45f, 0.42f);
 
-            // Top-Right: Objective
-            Text objText = CreateText(canvasGo.transform, "ObjectiveText", "OBJECTIVE: Search the outskirts.", 16, TextAnchor.UpperRight, new Color(0.9f, 0.92f, 0.95f), new Vector2(0.76f, 0.91f), new Vector2(460f, 60f));
+            Slider hpSlider = CreateSlider(canvasGo.transform, "HPSlider", new Vector2(0.14f, 0.928f), new Vector2(260f, 20f), new Color(0.66f, 0.16f, 0.15f), whiteSprite);
+            Text hpText = CreateText(canvasGo.transform, "HPText", "HP 100 / 100", 15, TextAnchor.MiddleLeft, new Color(0.90f, 0.89f, 0.86f), new Vector2(0.14f, 0.885f), new Vector2(260f, 26f));
+            Text medText = CreateText(canvasGo.transform, "MedkitText", "MEDKIT [E]: 1/3", 15, TextAnchor.MiddleLeft, new Color(0.86f, 0.48f, 0.46f), new Vector2(0.14f, 0.847f), new Vector2(260f, 24f));
+            Text scrText = CreateText(canvasGo.transform, "ScrapText", "SCRAP: 15", 15, TextAnchor.MiddleLeft, new Color(0.86f, 0.76f, 0.42f), new Vector2(0.14f, 0.812f), new Vector2(260f, 24f));
+            Text keyText = CreateText(canvasGo.transform, "KeysText", "KEYS: None", 14, TextAnchor.MiddleLeft, new Color(0.74f, 0.82f, 0.88f), new Vector2(0.14f, 0.778f), new Vector2(260f, 24f));
 
-            // Bottom-Right: Weapon & Ammo
-            Text wpnText = CreateText(canvasGo.transform, "WeaponText", "PISTOL", 20, TextAnchor.MiddleRight, Color.white, new Vector2(0.84f, 0.13f), new Vector2(300f, 32f));
-            Text ammoText = CreateText(canvasGo.transform, "AmmoText", "12 / 24", 28, TextAnchor.MiddleRight, new Color(1f, 0.88f, 0.45f), new Vector2(0.84f, 0.08f), new Vector2(300f, 38f));
-            Text slotsText = CreateText(canvasGo.transform, "SlotsText", "[1] *PISTOL*  [2] ---  [3] ---  |  [RMB] Knife", 14, TextAnchor.MiddleRight, new Color(0.75f, 0.78f, 0.82f), new Vector2(0.77f, 0.035f), new Vector2(460f, 24f));
+            // Top-Right: Objective Card
+            GameObject objCard = CreatePanel(canvasGo.transform, "HUD_ObjectiveCard", new Vector2(490f, 72f), whiteSprite, new Vector2(0.76f, 0.906f));
+            objCard.GetComponent<Image>().color = new Color(0.06f, 0.065f, 0.075f, 0.74f);
+            Text objText = CreateText(canvasGo.transform, "ObjectiveText", "OBJECTIVE: Search the outskirts.", 16, TextAnchor.UpperRight, new Color(0.88f, 0.89f, 0.86f), new Vector2(0.76f, 0.908f), new Vector2(458f, 58f));
+
+            // Bottom-Right: Weapon & Ammo Card
+            GameObject wpnCard = CreatePanel(canvasGo.transform, "HUD_WeaponCard", new Vector2(478f, 118f), whiteSprite, new Vector2(0.778f, 0.082f));
+            wpnCard.GetComponent<Image>().color = new Color(0.06f, 0.065f, 0.075f, 0.78f);
+            GameObject wpnTrim = CreatePanel(wpnCard.transform, "WeaponCardTrim", new Vector2(478f, 2f), whiteSprite, new Vector2(0.5f, 1f));
+            wpnTrim.GetComponent<Image>().color = new Color(0.52f, 0.50f, 0.45f, 0.42f);
+
+            Text wpnText = CreateText(canvasGo.transform, "WeaponText", "PISTOL", 20, TextAnchor.MiddleRight, new Color(0.92f, 0.91f, 0.88f), new Vector2(0.84f, 0.13f), new Vector2(300f, 32f));
+            Text ammoText = CreateText(canvasGo.transform, "AmmoText", "12 / 24", 28, TextAnchor.MiddleRight, new Color(0.90f, 0.80f, 0.48f), new Vector2(0.84f, 0.08f), new Vector2(300f, 38f));
+            Text slotsText = CreateText(canvasGo.transform, "SlotsText", "[1] *PISTOL*  [2] ---  [3] ---  |  [RMB] Knife", 14, TextAnchor.MiddleRight, new Color(0.72f, 0.74f, 0.76f), new Vector2(0.77f, 0.036f), new Vector2(456f, 24f));
 
             // Bottom-Center: Interaction Prompt & Progress Bar
-            GameObject promptPanel = CreatePanel(canvasGo.transform, "PromptPanel", new Vector2(360f, 40f), whiteSprite, new Vector2(0.5f, 0.16f));
-            Text promptText = CreateText(promptPanel.transform, "PromptText", "Press F to Interact", 17, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.45f), new Vector2(0.5f, 0.5f), new Vector2(340f, 34f));
+            GameObject promptPanel = CreatePanel(canvasGo.transform, "PromptPanel", new Vector2(376f, 42f), whiteSprite, new Vector2(0.5f, 0.16f));
+            promptPanel.GetComponent<Image>().color = new Color(0.06f, 0.065f, 0.075f, 0.86f);
+            Text promptText = CreateText(promptPanel.transform, "PromptText", "Press F to Interact", 17, TextAnchor.MiddleCenter, new Color(0.92f, 0.84f, 0.48f), new Vector2(0.5f, 0.5f), new Vector2(354f, 34f));
 
-            GameObject progPanel = CreatePanel(canvasGo.transform, "ProgressPanel", new Vector2(260f, 46f), whiteSprite, new Vector2(0.5f, 0.24f));
-            Text progText = CreateText(progPanel.transform, "ProgressText", "Reloading...", 14, TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 0.7f), new Vector2(240f, 22f));
-            Slider progSlider = CreateSlider(progPanel.transform, "ProgressSlider", new Vector2(0.5f, 0.28f), new Vector2(220f, 12f), new Color(0.3f, 0.8f, 0.45f), whiteSprite);
+            GameObject progPanel = CreatePanel(canvasGo.transform, "ProgressPanel", new Vector2(272f, 48f), whiteSprite, new Vector2(0.5f, 0.24f));
+            progPanel.GetComponent<Image>().color = new Color(0.06f, 0.065f, 0.075f, 0.86f);
+            Text progText = CreateText(progPanel.transform, "ProgressText", "Reloading...", 14, TextAnchor.MiddleCenter, new Color(0.90f, 0.89f, 0.86f), new Vector2(0.5f, 0.7f), new Vector2(246f, 22f));
+            Slider progSlider = CreateSlider(progPanel.transform, "ProgressSlider", new Vector2(0.5f, 0.28f), new Vector2(226f, 12f), new Color(0.34f, 0.68f, 0.42f), whiteSprite);
 
             // Top-Center Toast
             Text toastText = CreateText(canvasGo.transform, "ToastText", "", 18, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.5f), new Vector2(0.5f, 0.84f), new Vector2(640f, 44f));
@@ -1865,7 +2051,7 @@ namespace QuarantineBreach.Editor
         }
 
         #region Helper Builders
-        private static void CreateBlock(string name, Transform parent, Sprite sprite, Vector3 pos, Vector2 size, string layerName, Color tint, int sortingOrder = 0)
+        private static GameObject CreateBlock(string name, Transform parent, Sprite sprite, Vector3 pos, Vector2 size, string layerName, Color tint, int sortingOrder = 0)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent);
@@ -1886,6 +2072,7 @@ namespace QuarantineBreach.Editor
                 BoxCollider2D col = go.AddComponent<BoxCollider2D>();
                 col.size = size;
             }
+            return go;
         }
 
         private static GameObject CreateSimpleSpriteObj(string name, Transform parent, Sprite sprite, Vector3 pos, int sortingOrder)

@@ -140,6 +140,7 @@ GameObject:
   - component: {fileID: 7958106470231888202}
   - component: {fileID: 6704799691146110212}
   - component: {fileID: 6265400214787929978}
+  - component: {fileID: 7016976558472168130}
   m_Layer: 10
   m_Name: Walker
   m_TagString: Untagged
@@ -294,6 +295,23 @@ MonoBehaviour:
   bobHeight: 0.04
   legCycleSpeed: 3.2
   maxLegSwingAngle: 26
+--- !u!114 &7016976558472168130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4354700014474051951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 478e59e6d56115f48bda5019912afb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuarantineBreach.SoundRippleIndicator
+  rippleSprite: {fileID: 21300000, guid: 45865974b309b6b45aed0596f2868d52, type: 3}
+  emitIntervalPatrol: 0.72
+  emitIntervalChase: 0.42
+  maxRadiusScale: 2
+  rippleDuration: 0.65
 --- !u!1 &4651297255118229999
 GameObject:
   m_ObjectHideFlags: 0

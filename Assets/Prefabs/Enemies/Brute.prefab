@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 5737916950450356386}
   - component: {fileID: 818574592593512654}
   - component: {fileID: 5425018933208680588}
+  - component: {fileID: 2530785628030010358}
   m_Layer: 10
   m_Name: Brute
   m_TagString: Untagged
@@ -260,6 +261,23 @@ MonoBehaviour:
   bobHeight: 0.04
   legCycleSpeed: 3.2
   maxLegSwingAngle: 26
+--- !u!114 &2530785628030010358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 326266353108154590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 478e59e6d56115f48bda5019912afb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuarantineBreach.SoundRippleIndicator
+  rippleSprite: {fileID: 21300000, guid: 45865974b309b6b45aed0596f2868d52, type: 3}
+  emitIntervalPatrol: 0.72
+  emitIntervalChase: 0.42
+  maxRadiusScale: 2
+  rippleDuration: 0.65
 --- !u!1 &3111720935701061753
 GameObject:
   m_ObjectHideFlags: 0
