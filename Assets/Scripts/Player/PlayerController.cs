@@ -29,6 +29,8 @@ namespace QuarantineBreach
         public bool IsGrounded { get; private set; }
         public bool WasGroundedLastFrame { get; private set; }
         public bool JustLanded => IsGrounded && !WasGroundedLastFrame;
+
+        public bool fallThrough;
         public bool IsMoving => Mathf.Abs(_rb.linearVelocity.x) > 0.1f;
         public float HorizontalVelocity => _rb != null ? _rb.linearVelocity.x : 0f;
         public float VerticalVelocity => _rb != null ? _rb.linearVelocity.y : 0f;
@@ -72,9 +74,15 @@ namespace QuarantineBreach
         {
             WasGroundedLastFrame = IsGrounded;
 
+            if (Keyboard.current.downArrowKey.isPressed)
+            {
+                fallThrough = true;
+            }
+
             if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
             {
                 _moveInput = 0f;
+                fallThrough = false;
                 return;
             }
 
@@ -82,12 +90,14 @@ namespace QuarantineBreach
                 (_stealth != null && _stealth.IsHiding))
             {
                 _moveInput = 0f;
+                fallThrough = false;
                 return;
             }
 
             if (_cutsceneWalkActive)
             {
                 _moveInput = _cutsceneWalkInput;
+                fallThrough = false;
                 CheckGround();
                 if (Mathf.Abs(_moveInput) > 0.01f)
                 {
@@ -95,6 +105,9 @@ namespace QuarantineBreach
                 }
                 return;
             }
+
+            fallThrough = Keyboard.current != null &&
+                  (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed);
 
             float input = 0f;
             if (KeyBindingManager.IsPressed(GameAction.MoveLeft)) input -= 1f;

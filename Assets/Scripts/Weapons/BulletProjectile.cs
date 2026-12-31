@@ -66,6 +66,12 @@ namespace QuarantineBreach
                 if (hit.collider == null) continue;
                 if (_owner != null && hit.collider.transform.IsChildOf(_owner.transform)) continue;
 
+                if (hit.collider.GetComponent<PlatformEffector2D>() != null ||
+                    hit.collider.GetComponentInParent<OneWayPlatform>() != null)
+                {
+                    continue;
+                }
+
                 EnemyHitZone hitZone = hit.collider.GetComponent<EnemyHitZone>();
                 if (hitZone != null && hitZone.OwnerEnemy != null && !hitZone.OwnerEnemy.IsDead)
                 {

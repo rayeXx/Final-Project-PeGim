@@ -67,7 +67,7 @@ namespace QuarantineBreach
 
         private Vector3 _aimPivotBasePos;
         private Vector3 _weaponHoldBasePos;
-        private readonly Vector3 _supportArmRestPos = new Vector3(-0.06f, -0.05f, 0f);
+        private readonly Vector3 _supportArmRestPos = new Vector3(0f, 0.03f, 0f);
         private float _recoilBackOffset;
         private float _recoilTiltAngle;
         private float _currentAimAngle;
@@ -323,7 +323,7 @@ namespace QuarantineBreach
             float targetPushY = 0f;
 
             Vector3 supportTargetPos = _supportArmRestPos;
-            float supportTargetAngle = 14f;
+            float supportTargetAngle = -11f;
             bool showMagInHand = false;
 
             if (IsReloading && _knifeAnimTimer <= 0f)
@@ -336,7 +336,7 @@ namespace QuarantineBreach
                     float s = p / 0.22f;
                     targetTilt -= Mathf.Lerp(0f, 28f, s);
                     targetPushX -= Mathf.Lerp(0f, 0.07f, s);
-                    supportTargetPos = Vector3.Lerp(_supportArmRestPos, new Vector3(0.06f, -0.22f, 0f), s);
+                    supportTargetPos =_supportArmRestPos;
                     supportTargetAngle = Mathf.Lerp(14f, -38f, s);
                     showMagInHand = true;
                 }
@@ -346,7 +346,7 @@ namespace QuarantineBreach
                     float s = (p - 0.22f) / 0.20f;
                     targetTilt -= 28f;
                     targetPushX -= 0.07f;
-                    supportTargetPos = Vector3.Lerp(new Vector3(0.06f, -0.22f, 0f), new Vector3(-0.14f, -0.26f, 0f), s);
+                    supportTargetPos =_supportArmRestPos;
                     supportTargetAngle = Mathf.Lerp(-38f, -78f, s);
                     showMagInHand = s > 0.55f;
                 }
@@ -358,7 +358,7 @@ namespace QuarantineBreach
                     targetTilt -= 28f - bump * 10f;
                     targetPushX -= 0.07f;
                     targetPushY += bump * 0.045f;
-                    supportTargetPos = Vector3.Lerp(new Vector3(-0.14f, -0.26f, 0f), new Vector3(0.04f, -0.04f + bump * 0.03f, 0f), Mathf.Min(1f, s * 1.35f));
+                    supportTargetPos =_supportArmRestPos;
                     supportTargetAngle = Mathf.Lerp(-78f, -12f, Mathf.Min(1f, s * 1.35f));
                     showMagInHand = s < 0.72f;
                 }
@@ -369,7 +369,7 @@ namespace QuarantineBreach
                     float rackPull = Mathf.Sin(s * Mathf.PI);
                     targetTilt -= Mathf.Lerp(28f, 10f, s) - rackPull * 6f;
                     targetPushX -= Mathf.Lerp(0.07f, 0.02f, s) - rackPull * 0.04f;
-                    supportTargetPos = new Vector3(0.02f - rackPull * 0.09f, 0.06f, 0f);
+                    supportTargetPos =_supportArmRestPos;
                     supportTargetAngle = 22f;
                 }
                 else
@@ -378,7 +378,7 @@ namespace QuarantineBreach
                     float s = (p - 0.88f) / 0.12f;
                     targetTilt -= Mathf.Lerp(10f, 0f, s);
                     targetPushX -= Mathf.Lerp(0.02f, 0f, s);
-                    supportTargetPos = Vector3.Lerp(new Vector3(0.02f, 0.06f, 0f), _supportArmRestPos, s);
+                    supportTargetPos =_supportArmRestPos;
                     supportTargetAngle = Mathf.Lerp(22f, 14f, s);
                 }
             }

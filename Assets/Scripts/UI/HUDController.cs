@@ -145,8 +145,8 @@ namespace QuarantineBreach
             if (_playerInventory != null)
             {
                 string medKey = KeyBindingManager.GetShortLabel(GameAction.UseMedkit);
-                if (medkitText != null) medkitText.text = $"MEDKIT [{medKey}]: {_playerInventory.Medkits}/{_playerInventory.MaxMedkits}";
-                if (scrapText != null) scrapText.text = $"SCRAP: {_playerInventory.Scrap}";
+                if (medkitText != null) medkitText.text = $"{_playerInventory.Medkits}/{_playerInventory.MaxMedkits}";
+                if (scrapText != null) scrapText.text = $"{_playerInventory.Scrap}";
 
                 if (weaponSlotsText != null)
                 {
